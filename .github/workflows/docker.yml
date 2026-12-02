@@ -2,7 +2,13 @@ name: Docker Build
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   build:
@@ -13,3 +19,12 @@ jobs:
         run: docker build -t health-check .
       - name: Run container
         run: docker run -e SITE_URL=https://www.google.com health-check
+      - name: Login to ghcr.io
+        if: github.ref == 'refs/heads/main'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Tag image
+        if: github.ref == 'refs/heads/main'
+        run: docker tag health-check ghcr.io/imustafa-235/health-monitor:latest
+      - name: Push image
+        if: github.ref == 'refs/heads/main'
+        run: docker push ghcr.io/imustafa-235/health-monitor:latest
