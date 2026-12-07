@@ -16,3 +16,7 @@ jobs:
         run: docker run baal-image
       - name: Login to ghcr.io
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Tag image
+        run: docker tag baal-image ghcr.io/imustafa-235/baal-image:latest
+      - name: Push image
+        run: docker push ghcr.io/imustafa-235/baal-image:latest
